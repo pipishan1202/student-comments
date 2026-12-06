@@ -2020,9 +2020,9 @@ async function buildDemoDocx(kind) {
 /* =====================================================================
  * 4. 狀態與儲存
  * ===================================================================== */
-const APP_VERSION = '1.5';                 // 改版時只要改這一行
+const APP_VERSION = '1.5.1';                 // 改版時只要改這一行
 // Google 表單（意見回饋）網址：貼在引號內即可，留空則不顯示連結。只是普通連結，點了才會開新分頁，不會傳送任何資料。
-const FEEDBACK_URL = '';
+const FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfTQoLJxQrxXIhkBzV2_Y_IJ0WX9iYpS3aEDkjtaWHqeP3Jdg/viewform?usp=dialog';
 const STORE_KEY = 'studentComments.v1';    // 資料儲存代號，改版時請勿更動，否則會讀不到舊資料
 const $ = sel => document.querySelector(sel);
 let state = { tone: 'warm', limit: 0, students: [], selected: null };
