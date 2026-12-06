@@ -86,6 +86,16 @@ aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
 .label{font-weight:700;font-size:13px;margin:12px 0 5px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#243040;color:#fff;padding:9px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw}
 #toast.show{opacity:1}
+#wordBox .row+.row{margin-top:10px}
+#wordBox select,#wordBox input[type=text]{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;width:auto}
+#wordBox label.muted input{width:130px;margin-left:4px}
+.var{display:inline-block;font-family:Consolas,"Microsoft JhengHei",monospace;background:var(--primary-soft);color:var(--primary);border-radius:6px;padding:0 6px;margin:1px 2px}
+.var.bad{background:var(--warn-soft);color:var(--warn)}
+.guide{font-size:13.5px;line-height:1.75;margin-top:10px}
+.guide h4{margin:14px 0 4px;font-size:14px}
+.guide ol,.guide ul{margin:4px 0;padding-left:22px}
+.guide table{min-width:0;width:auto;margin:6px 0}
+.guide td,.guide th{border:1px solid var(--line);padding:3px 10px;text-align:left;position:static;font-size:13px}
 @media (max-width:1150px){
   main{grid-template-columns:1fr}
   aside{position:sticky;bottom:0;top:auto;max-height:46vh;z-index:5;box-shadow:0 -6px 18px rgba(0,0,0,.1);border-radius:12px}
@@ -124,6 +134,64 @@ aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
       </div>
     </details>
 
+    <details class="card" id="wordBox">
+      <summary>Word 模板輸出（把評語填進自己的 Word 表單）</summary>
+      <p class="muted">用 Word 做好自己的版面，要放資料的地方打 <span class="var">{姓名}</span> <span class="var">{座號}</span> <span class="var">{評語}</span> 這類變數，載入後一鍵產生全班的 Word 檔。第一次使用建議先下載示範模板試試。</p>
+      <div class="row">
+        <select id="tplSelect" aria-label="選擇模板"></select>
+        <button id="btnTplFile">載入我的模板（.docx）…</button>
+        <input type="file" id="tplFile" accept=".docx" hidden>
+        <button class="danger small" id="btnTplDel">移除這份模板</button>
+      </div>
+      <div id="tplInfo" class="guide" style="margin-top:8px"></div>
+      <div class="row">
+        <label class="muted">班級 <input type="text" id="docClass" placeholder="例：三年二班"></label>
+        <label class="muted">學期 <input type="text" id="docTerm" placeholder="例：114學年度上學期"></label>
+        <label class="muted">導師 <input type="text" id="docTeacher"></label>
+        <label class="muted">日期 <input type="text" id="docDate" placeholder="留白＝今天"></label>
+      </div>
+      <div class="row">
+        <button class="primary" id="btnWord">產生 Word（全班）</button>
+        <button id="btnDemoPage">下載示範：一人一頁</button>
+        <button id="btnDemoTable">下載示範：表格一列一人</button>
+      </div>
+      <details style="margin-top:12px">
+        <summary>怎麼做自己的模板？（教學）</summary>
+        <div class="guide">
+          <h4>一、基本做法（3 步驟）</h4>
+          <ol>
+            <li>用 Word 照平常的方式排好版面：校名、標題、框線、表格、字型、字體大小都照您喜歡的設計。</li>
+            <li>在要放資料的地方，直接打上<b>變數</b>（見下表），例如「姓名：{姓名}」。</li>
+            <li>存成 <b>.docx</b>（Word 文件），回到本頁按「載入我的模板」，按「產生 Word」即可。</li>
+          </ol>
+          <h4>二、可以用的變數</h4>
+          <table>
+            <tr><th>變數</th><th>放入的內容</th></tr>
+            <tr><td><span class="var">{座號}</span> <span class="var">{姓名}</span> <span class="var">{評語}</span></td><td>每位學生各自的資料</td></tr>
+            <tr><td><span class="var">{學習態度}</span> <span class="var">{思辨能力}</span> <span class="var">{品格自律}</span> <span class="var">{人際互動}</span> <span class="var">{多元表現}</span></td><td>該學生這個面向的分數（1～5）</td></tr>
+            <tr><td><span class="var">{特殊標籤}</span></td><td>班級幹部、進步獎等，用「、」連接</td></tr>
+            <tr><td><span class="var">{班級}</span> <span class="var">{學期}</span> <span class="var">{導師}</span> <span class="var">{日期}</span></td><td>全班共用，在上方欄位填一次（日期留白會自動填今天的民國年月日）</td></tr>
+          </table>
+          <p class="muted">待加強事項只用來產生評語，不會出現在任何變數裡，所以不用擔心被印出去。大括號半形 { } 或全形 ｛ ｝ 都可以。</p>
+          <h4>三、選一種排法</h4>
+          <ul>
+            <li><b>一人一頁</b>（通知單、給家長的信）：整份模板是「一位學生」的樣子，系統會依人數複製整份，每位學生自動換頁。只要變數出現在表格<b>外面</b>（例如「姓名：{姓名}」那一行），就會自動採用這種排法。</li>
+            <li><b>表格一列一人</b>（班級總表）：做一個表格，其中<b>一列</b>寫好 {座號}｜{姓名}｜{評語}，系統會把那一列依人數複製。表格上方的標題列、表格外的標題、頁首頁尾都只會出現一次。若一位學生要佔兩列，把相鄰兩列都寫上變數即可。</li>
+            <li><b>整頁都做在表格裡，又想一人一頁？</b>在表格外隨便放一個 <span class="var">{每人一頁}</span>，產生時會自動消失，系統就會改用一人一頁。</li>
+          </ul>
+          <h4>四、常見問題</h4>
+          <ul>
+            <li><b>變數沒被填入？</b>Word 有時會把一個變數拆成好幾段，系統大多能自動接起來。若載入後上方的偵測結果沒看到該變數，請把整個 {變數} 選起來刪掉，用鍵盤重新打一次（不要複製貼上）。</li>
+            <li><b>字型、大小怎麼決定？</b>沿用變數第一個字（左大括號）的格式。想讓評語用 14 號標楷體，就把 {評語} 整段設成 14 號標楷體。</li>
+            <li><b>頁首、頁尾</b>只能放 {班級}{學期}{導師}{日期}，不能放學生變數。</li>
+            <li><b>文字方塊、圖片裡的變數</b>文字方塊可以用；Canva 或其他軟體做好貼進來的「圖片」不行，因為圖片裡的字無法替換。</li>
+            <li><b>模板只存在這台電腦的瀏覽器裡</b>，換電腦要重新載入。要分享給同事，直接把 .docx 檔傳給對方即可。</li>
+            <li><b>用 Canva 的老師</b>：Canva 的設計無法當模板，但 Canva 有「大量建立」功能，可以用上方的「匯出評語 CSV」（座號、姓名、評語）直接匯入。使用條件請以您的 Canva 方案為準。</li>
+          </ul>
+        </div>
+      </details>
+    </details>
+
     <details class="card">
       <summary>評分說明與快捷鍵</summary>
       <div class="dims-help" id="dimHelp"></div>
@@ -145,7 +213,7 @@ aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
 
   <aside class="card" id="detail"></aside>
 </main>
-<footer class="muted" style="text-align:center;padding:8px 20px 18px">© 2026 林愈烜　構想・開發：林愈烜　程式撰寫：Claude<br>僅供校內教學使用，請勿轉售或移除署名與本聲明。</footer>
+<footer class="muted" style="text-align:center;padding:8px 20px 18px"><span id="feedbackLine"></span>© 2026 林愈烜　構想・開發：林愈烜　程式撰寫：Claude<br>僅供校內教學使用，請勿轉售或移除署名與本聲明。</footer>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script id="engine">
@@ -1641,11 +1709,320 @@ function parseRoster(text) {
 }
 </script>
 
+<script id="docx">
+/* =====================================================================
+ * 3b. Word 模板（.docx）讀寫與填入：純離線，不使用任何外部程式庫
+ *     .docx 本質是壓縮檔，裡面的 word/document.xml 存放內文。
+ *     這裡只替換文字、複製段落或表格列，其餘版面原封不動。
+ * ===================================================================== */
+const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const XML_NS = 'http://www.w3.org/XML/1998/namespace';
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const SHARED_VARS = ['班級', '學期', '導師', '日期'];                       // 全班共用，在畫面填一次
+const STUDENT_VARS = ['座號', '姓名', '評語', '特殊標籤', ...DIMENSIONS.map(d => d.name)];  // 每位學生不同
+const MODE_VARS = ['每人一頁'];                                             // 開關：強制「一人一頁」
+const varRe = () => /[{｛]\s*([^{}｛｝]{1,12}?)\s*[}｝]/g;                 // 半形或全形大括號皆可
+
+/* ---------- ZIP 讀寫 ---------- */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(u8) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+async function streamBytes(u8, transform) {
+  return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(transform)).arrayBuffer());
+}
+
+async function unzip(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf), dec = new TextDecoder('utf-8');
+  let e = u8.length - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('這不是有效的 .docx 檔（請在 Word 另存為「Word 文件 (*.docx)」）');
+  const count = dv.getUint16(e + 10, true);
+  let p = dv.getUint32(e + 16, true);
+  const files = [];
+  for (let i = 0; i < count; i++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('.docx 檔案結構損毀');
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    const lho = dv.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nlen));
+    p += 46 + nlen + elen + clen;
+    if (name.endsWith('/')) continue;
+    const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+    const raw = u8.subarray(start, start + csize);
+    if (method !== 0 && method !== 8) throw new Error('.docx 使用了不支援的壓縮方式');
+    files.push({ name, data: method === 0 ? raw.slice() : await streamBytes(raw, new DecompressionStream('deflate-raw')) });
+  }
+  return files;
+}
+
+async function zipFiles(files) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  const d = new Date();
+  const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const canDeflate = typeof CompressionStream === 'function';
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data);
+    let data = f.data, method = 0;
+    if (canDeflate && f.data.length > 64) {
+      const z = await streamBytes(f.data, new CompressionStream('deflate-raw'));
+      if (z.length < f.data.length) { data = z; method = 8; }
+    }
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, method, true);
+    lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+    lh.setUint32(18, data.length, true); lh.setUint32(22, f.data.length, true); lh.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(lh.buffer), name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, method, true); ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+    ch.setUint32(20, data.length, true); ch.setUint32(24, f.data.length, true); ch.setUint16(28, name.length, true);
+    ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + data.length;
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, central.reduce((s, c) => s + c.length, 0), true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: DOCX_MIME });
+}
+
+/* ---------- XML 與段落工具 ---------- */
+const XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n';
+function parseXml(u8) {
+  const doc = new DOMParser().parseFromString(new TextDecoder().decode(u8), 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('模板內容無法解析，請用 Word 重新另存');
+  return doc;
+}
+// 有些瀏覽器序列化時會自帶 XML 宣告，先去掉再補上，避免重複
+const xmlBytes = doc => new TextEncoder().encode(XML_DECL + new XMLSerializer().serializeToString(doc).replace(/^<\?xml[^>]*\?>\s*/, ''));
+const isW = (n, name) => n.nodeType === 1 && n.namespaceURI === W_NS && n.localName === name;
+const wEls = (root, name) => Array.from(root.getElementsByTagNameNS(W_NS, name));
+function hasAncestor(node, name) {
+  for (let n = node.parentNode; n; n = n.parentNode) if (isW(n, name)) return true;
+  return false;
+}
+// 段落自己的文字節點（不含文字方塊裡的子段落）
+function textNodes(p) {
+  const out = [];
+  (function walk(n) {
+    for (const c of n.childNodes) {
+      if (c.nodeType !== 1) continue;
+      if (isW(c, 't')) out.push(c);
+      else if (!isW(c, 'p')) walk(c);
+    }
+  })(p);
+  return out;
+}
+const paraText = p => textNodes(p).map(n => n.textContent).join('');
+const parasOf = root => { const ps = wEls(root, 'p'); if (isW(root, 'p')) ps.unshift(root); return ps; };
+
+// Word 常把一個 {變數} 拆成好幾段（不同的格式區塊），這裡先接起來再替換，並沿用第一個字的格式
+function fillParagraph(p, lookup) {
+  const nodes = textNodes(p);
+  if (!nodes.length) return;
+  const texts = nodes.map(n => n.textContent), lens = texts.map(t => t.length);
+  const full = texts.join('');
+  if (!/[{｛]/.test(full)) return;
+  const starts = []; let o = 0;
+  for (const l of lens) { starts.push(o); o += l; }
+  const hits = [];
+  for (const m of full.matchAll(varRe())) {
+    const v = lookup(m[1].trim());
+    if (v !== undefined) hits.push({ s: m.index, e: m.index + m[0].length, v });
+  }
+  if (!hits.length) return;
+  const nodeAt = pos => { for (let k = lens.length - 1; k >= 0; k--) if (lens[k] && starts[k] <= pos) return k; return 0; };
+  for (let h = hits.length - 1; h >= 0; h--) {          // 由後往前，前面的位置不會位移
+    const { s, e, v } = hits[h], i = nodeAt(s), j = nodeAt(e - 1);
+    const head = texts[i].slice(0, s - starts[i]), tail = texts[j].slice(e - starts[j]);
+    for (let k = i + 1; k < j; k++) texts[k] = '';
+    if (i === j) texts[i] = head + v + tail;
+    else { texts[i] = head + v; texts[j] = tail; }
+  }
+  nodes.forEach((n, k) => {
+    if (n.textContent !== texts[k]) {
+      n.textContent = texts[k];
+      n.setAttributeNS(XML_NS, 'xml:space', 'preserve');
+    }
+  });
+}
+const fillAll = (root, lookup) => parasOf(root).forEach(p => fillParagraph(p, lookup));
+
+function scanVars(doc) {
+  const keys = new Set(), outside = new Set();
+  for (const p of wEls(doc, 'p')) {
+    const txt = paraText(p);
+    if (!/[{｛]/.test(txt)) continue;
+    for (const m of txt.matchAll(varRe())) {
+      const k = m[1].trim();
+      keys.add(k);
+      if (!hasAncestor(p, 'tbl')) outside.add(k);
+    }
+  }
+  return { keys, outside };
+}
+const isStudentVar = k => STUDENT_VARS.includes(k);
+const isHeaderFooter = name => /^word\/(header|footer)\d*\.xml$/.test(name);
+
+/* ---------- 檢查模板 ---------- */
+async function inspectTemplate(buf) {
+  const files = await unzip(buf);
+  const main = files.find(f => f.name === 'word/document.xml');
+  if (!main) throw new Error('這份檔案裡找不到 Word 內文，請確認是 .docx');
+  const { keys, outside } = scanVars(parseXml(main.data));
+  const hfKeys = new Set();
+  for (const f of files) if (isHeaderFooter(f.name)) scanVars(parseXml(f.data)).keys.forEach(k => hfKeys.add(k));
+  const all = [...new Set([...keys, ...hfKeys])];
+  const valid = [...SHARED_VARS, ...STUDENT_VARS, ...MODE_VARS];
+  const found = all.filter(k => valid.includes(k)), unknown = all.filter(k => !valid.includes(k));
+  const hasStudent = [...keys].some(isStudentVar);
+  const mode = !hasStudent ? 'none' : (keys.has('每人一頁') || [...outside].some(isStudentVar)) ? 'page' : 'table';
+  const warnings = [];
+  if (mode === 'none') warnings.push('模板裡沒有學生變數（例如 {姓名}、{評語}），產生的檔案不會有學生資料。');
+  const hfStudent = [...hfKeys].filter(isStudentVar);
+  if (hfStudent.length) warnings.push(`頁首／頁尾裡的 ${hfStudent.map(k => `{${k}}`).join('')} 無法隨學生變化，頁首頁尾只能用 {班級}{學期}{導師}{日期}。`);
+  if (unknown.length) warnings.push(`有不認識的變數：${unknown.map(k => `{${k}}`).join('')}，會原樣保留。請檢查拼字。`);
+  return { files, mode, found, unknown, warnings };
+}
+
+/* ---------- 產生 ---------- */
+function addPageBreakBefore(p) {
+  const d = p.ownerDocument;
+  let pPr = Array.from(p.childNodes).find(c => isW(c, 'pPr'));
+  if (!pPr) { pPr = d.createElementNS(W_NS, 'w:pPr'); p.insertBefore(pPr, p.firstChild); }
+  if (Array.from(pPr.childNodes).some(c => isW(c, 'pageBreakBefore'))) return;
+  const skip = ['pStyle', 'keepNext', 'keepLines'];
+  const ref = Array.from(pPr.childNodes).find(c => c.nodeType === 1 && !skip.includes(c.localName));
+  pPr.insertBefore(d.createElementNS(W_NS, 'w:pageBreakBefore'), ref || null);
+}
+
+function studentLookup(st) {
+  const m = new Map([['座號', st.seat], ['姓名', st.name], ['評語', (st.comment || '').replace(/\s*\n\s*/g, '')], ['特殊標籤', (st.tags || []).join('、')]]);
+  DIMENSIONS.forEach(d => m.set(d.name, st.scores ? st.scores[d.id] : ''));
+  return k => (m.has(k) ? String(m.get(k) ?? '') : undefined);
+}
+
+// students: [{seat, name, comment, scores|null, tags}]；shared: {班級, 學期, 導師, 日期}
+async function buildDocx(info, students, shared) {
+  if (!students.length) throw new Error('沒有學生資料');
+  const sharedMap = new Map([...Object.entries(shared), ['每人一頁', '']]);
+  const sharedLookup = k => (sharedMap.has(k) ? sharedMap.get(k) : undefined);
+  const out = info.files.map(f => ({ name: f.name, data: f.data }));
+  const leftovers = new Set();
+
+  for (const f of out) {
+    if (!isHeaderFooter(f.name) && f.name !== 'word/document.xml') continue;
+    const doc = parseXml(f.data);
+    fillAll(doc, sharedLookup);
+    if (f.name === 'word/document.xml') {
+      const body = doc.getElementsByTagNameNS(W_NS, 'body')[0];
+      if (info.mode === 'table') {
+        const rows = wEls(body, 'tr').filter(tr => !hasAncestor(tr, 'tr') && parasOf(tr).some(p => [...paraText(p).matchAll(varRe())].some(m => isStudentVar(m[1].trim()))));
+        const groups = [];
+        for (const r of rows) {
+          const g = groups.at(-1);
+          if (g && g.at(-1).nextElementSibling === r) g.push(r); else groups.push([r]);
+        }
+        for (const g of groups) {
+          const parent = g[0].parentNode, ref = g[0];
+          for (const st of students) {
+            const look = studentLookup(st);
+            for (const r of g) { const c = r.cloneNode(true); fillAll(c, look); parent.insertBefore(c, ref); }
+          }
+          g.forEach(r => r.remove());
+        }
+      } else if (info.mode === 'page') {
+        const kids = Array.from(body.childNodes).filter(n => n.nodeType === 1);
+        const sect = isW(kids.at(-1), 'sectPr') ? kids.at(-1) : null;
+        const content = kids.filter(n => n !== sect);
+        students.forEach((st, i) => {
+          const look = studentLookup(st);
+          const copies = content.map(n => n.cloneNode(true));
+          copies.forEach(c => fillAll(c, look));
+          if (i > 0) {
+            if (isW(copies[0], 'p')) addPageBreakBefore(copies[0]);
+            else {
+              const br = doc.createElementNS(W_NS, 'w:p'), r = doc.createElementNS(W_NS, 'w:r'), b = doc.createElementNS(W_NS, 'w:br');
+              b.setAttributeNS(W_NS, 'w:type', 'page'); r.append(b); br.append(r); copies.unshift(br);
+            }
+          }
+          copies.forEach(c => body.insertBefore(c, sect));
+        });
+        content.forEach(n => n.remove());
+      }
+      for (const p of wEls(body, 'p')) for (const m of paraText(p).matchAll(varRe())) if (isStudentVar(m[1].trim())) leftovers.add(m[1].trim());
+    }
+    f.data = xmlBytes(doc);
+  }
+  return { blob: await zipFiles(out), leftovers: [...leftovers] };
+}
+
+/* ---------- 示範模板（程式內建，可在畫面上下載） ---------- */
+const xesc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const dRun = (t, o = {}) => `<w:r><w:rPr>${o.b ? '<w:b/>' : ''}${o.color ? `<w:color w:val="${o.color}"/>` : ''}${o.sz ? `<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>` : ''}</w:rPr><w:t xml:space="preserve">${xesc(t)}</w:t></w:r>`;
+const dPara = (t, o = {}) => `<w:p><w:pPr>${o.sp ? `<w:spacing w:before="${o.sp[0]}" w:after="${o.sp[1]}" w:line="${o.line || 360}" w:lineRule="auto"/>` : ''}${o.ind ? `<w:ind w:firstLine="${o.ind}"/>` : ''}${o.jc ? `<w:jc w:val="${o.jc}"/>` : ''}</w:pPr>${dRun(t, o)}</w:p>`;
+const dCell = (t, w, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>` : ''}<w:vAlign w:val="center"/></w:tcPr>${dPara(t, { jc: o.jc || 'center', b: o.b })}</w:tc>`;
+const dRow = (cells, o = {}) => `<w:tr><w:trPr><w:cantSplit/>${o.header ? '<w:tblHeader/>' : ''}</w:trPr>${cells}</w:tr>`;
+const dBorder = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(s => `<w:${s} w:val="single" w:sz="6" w:space="0" w:color="555555"/>`).join('');
+const dTable = (widths, rows) => `<w:tbl><w:tblPr><w:tblW w:w="${widths.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>${dBorder}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="80" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${widths.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows}</w:tbl>`;
+
+const DEMOS = {
+  page: {
+    file: '示範模板_一人一頁（通知單）.docx',
+    body: () => {
+      const names = DIMENSIONS.map(d => d.name), w = Array(names.length).fill(1900);
+      return dPara('{學期}　學習評語通知單', { jc: 'center', b: 1, sz: 40, sp: [0, 240] })
+        + dPara('班級：{班級}　　座號：{座號}　　姓名：{姓名}', { sp: [120, 240] })
+        + dPara('五育表現（1～5 分，分數越高越好）', { b: 1, sp: [120, 80] })
+        + dTable(w, dRow(names.map((n, i) => dCell(n, w[i], { b: 1, fill: 'E6F3F0' })).join(''))
+          + dRow(names.map((n, i) => dCell('{' + n + '}', w[i])).join('')))
+        + dPara('導師的話', { b: 1, sp: [280, 80] })
+        + dPara('{評語}', { ind: 560, sp: [0, 0], line: 420 })
+        + dPara('導師：{導師}　　日期：{日期}', { jc: 'right', sp: [480, 0] });
+    }
+  },
+  table: {
+    file: '示範模板_表格一列一人（總表）.docx',
+    body: () => {
+      const w = [900, 1600, 7000];
+      return dPara('{班級}　{學期}　學生評語總表', { jc: 'center', b: 1, sz: 36, sp: [0, 200] })
+        + dPara('導師：{導師}　　日期：{日期}', { sp: [0, 200] })
+        + dTable(w, dRow(['座號', '姓名', '評語'].map((t, i) => dCell(t, w[i], { b: 1, fill: 'E6F3F0' })).join(''), { header: true })
+          + dRow(dCell('{座號}', w[0]) + dCell('{姓名}', w[1]) + dCell('{評語}', w[2], { jc: 'left' })));
+    }
+  }
+};
+
+async function buildDemoDocx(kind) {
+  const enc = new TextEncoder(), ns = `xmlns:w="${W_NS}"`;
+  const sect = '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
+  const files = [
+    ['[Content_Types].xml', '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+    ['_rels/.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/_rels/document.xml.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['word/styles.xml', `<w:styles ${ns}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="標楷體" w:cs="Times New Roman"/><w:sz w:val="28"/><w:szCs w:val="28"/><w:lang w:val="en-US" w:eastAsia="zh-TW"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="360" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`],
+    ['word/document.xml', `<w:document ${ns}><w:body>${DEMOS[kind].body()}${sect}</w:body></w:document>`]
+  ];
+  return zipFiles(files.map(([name, xml]) => ({ name, data: enc.encode(XML_DECL + xml) })));
+}
+</script>
+
 <script id="ui">
 /* =====================================================================
  * 4. 狀態與儲存
  * ===================================================================== */
-const APP_VERSION = '1.4';                 // 改版時只要改這一行
+const APP_VERSION = '1.5';                 // 改版時只要改這一行
+// Google 表單（意見回饋）網址：貼在引號內即可，留空則不顯示連結。只是普通連結，點了才會開新分頁，不會傳送任何資料。
+const FEEDBACK_URL = '';
 const STORE_KEY = 'studentComments.v1';    // 資料儲存代號，改版時請勿更動，否則會讀不到舊資料
 const $ = sel => document.querySelector(sel);
 let state = { tone: 'warm', limit: 0, students: [], selected: null };
@@ -2140,13 +2517,131 @@ $('#btnExportFull').onclick = () => {
   toast('已匯出完整紀錄，內含缺點欄，請勿外傳');
 };
 
+/* =====================================================================
+ * 6b. Word 模板輸出
+ * ===================================================================== */
+const TPL_KEY = 'studentComments.templates.v1';
+const TPL_MAX_BYTES = 3e6;
+let tplStore = { list: [], current: null };   // list: [{id, name, b64}]
+let tplInfo = null;                           // 目前模板的檢查結果
+
+const b64Of = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const bytesOf = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+function tplLoadStore() {
+  try { const d = JSON.parse(localStorage.getItem(TPL_KEY)); if (d && Array.isArray(d.list)) tplStore = d; } catch (e) { /* 沒有就用空的 */ }
+}
+function tplSaveStore() {
+  try { localStorage.setItem(TPL_KEY, JSON.stringify(tplStore)); return true; } catch (e) { return false; }
+}
+
+function todayRoc() {
+  const d = new Date();
+  return `${d.getFullYear() - 1911}年${d.getMonth() + 1}月${d.getDate()}日`;
+}
+const sharedValues = () => ({
+  班級: state.doc.cls, 學期: state.doc.term, 導師: state.doc.teacher, 日期: state.doc.date.trim() || todayRoc()
+});
+
+function renderTpl() {
+  const sel = $('#tplSelect');
+  sel.replaceChildren(el('option', { value: '' }, '（尚未選擇模板）'),
+    ...tplStore.list.map(t => el('option', { value: t.id }, t.name)));
+  sel.value = tplStore.current || '';
+  const varChip = (k, bad) => el('span', { class: 'var' + (bad ? ' bad' : '') }, `{${k}}`);
+  const box = $('#tplInfo');
+  if (!tplInfo) { box.replaceChildren(el('span', { class: 'muted' }, '請先載入模板，或下載下方的示範模板開始試用。')); return; }
+  if (tplInfo.error) { box.replaceChildren(el('div', { class: 'notice' }, tplInfo.error)); return; }
+  const modeText = { page: '一人一頁：整份模板會依全班人數複製，每位學生自動換頁', table: '表格一列一人：含學生變數的表格列會依全班人數複製', none: '未偵測到學生變數' }[tplInfo.mode];
+  box.replaceChildren(
+    el('div', {}, el('b', {}, '排法：'), modeText),
+    el('div', {}, el('b', {}, '偵測到的變數：'), ...(tplInfo.found.length ? tplInfo.found.map(k => varChip(k)) : [el('span', { class: 'muted' }, '無')]),
+      ...tplInfo.unknown.map(k => varChip(k, true))),
+    ...tplInfo.warnings.map(w => el('div', { class: 'notice' }, w)));
+}
+
+async function useTemplate(id) {
+  tplStore.current = id || null; tplInfo = null;
+  const item = tplStore.list.find(t => t.id === id);
+  if (item) {
+    try { tplInfo = await inspectTemplate(bytesOf(item.b64).buffer); }
+    catch (e) { tplInfo = { error: e.message }; }
+  }
+  tplSaveStore(); renderTpl();
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = el('a', { href: url, download: filename });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const todayStamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`; };
+
+function initWord() {
+  state.doc = { cls: '', term: '', teacher: '', date: '', ...state.doc };
+  tplLoadStore();
+  [['#docClass', 'cls'], ['#docTerm', 'term'], ['#docTeacher', 'teacher'], ['#docDate', 'date']].forEach(([sel, key]) => {
+    $(sel).value = state.doc[key];
+    $(sel).oninput = e => { state.doc[key] = e.target.value; save(); };
+  });
+  $('#btnTplFile').onclick = () => $('#tplFile').click();
+  $('#tplFile').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    if (!/\.docx$/i.test(f.name)) { toast('請選擇 .docx 檔（Word 文件）'); return; }
+    if (f.size > TPL_MAX_BYTES) { toast('模板超過 3 MB，請先縮小圖片再試'); return; }
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    try { await inspectTemplate(bytes.slice().buffer); } catch (err) { toast(err.message); return; }
+    const name = f.name.replace(/\.docx$/i, '');
+    const old = tplStore.list.find(t => t.name === name);
+    const item = { id: old ? old.id : newId(), name, b64: b64Of(bytes) };
+    tplStore.list = old ? tplStore.list.map(t => (t === old ? item : t)) : [...tplStore.list, item];
+    await useTemplate(item.id);
+    if (!tplSaveStore()) toast('模板已載入，但瀏覽器空間不足無法記住，下次要重新載入');
+    else toast('已載入模板：' + name);
+  };
+  $('#tplSelect').onchange = e => useTemplate(e.target.value);
+  $('#btnTplDel').onclick = () => {
+    const item = tplStore.list.find(t => t.id === tplStore.current);
+    if (!item) { toast('目前沒有選擇模板'); return; }
+    if (!confirm(`要移除模板「${item.name}」嗎？（只移除瀏覽器裡的記憶，不會刪除您電腦上的檔案）`)) return;
+    tplStore.list = tplStore.list.filter(t => t !== item);
+    useTemplate(null);
+  };
+  $('#btnDemoPage').onclick = async () => { downloadBlob(await buildDemoDocx('page'), DEMOS.page.file); toast('已下載示範模板，用 Word 開啟看看，再載入回本頁'); };
+  $('#btnDemoTable').onclick = async () => { downloadBlob(await buildDemoDocx('table'), DEMOS.table.file); toast('已下載示範模板，用 Word 開啟看看，再載入回本頁'); };
+  $('#btnWord').onclick = async () => {
+    const item = tplStore.list.find(t => t.id === tplStore.current);
+    if (!item || !tplInfo || tplInfo.error) { toast('請先載入或選擇模板'); return; }
+    if (!readyToExport()) return;
+    try {
+      const students = state.students.map(s => {
+        const text = commentOf(s);
+        return { seat: s.seat, name: s.name, comment: text, scores: text ? s.scores : null, tags: s.tags };
+      });
+      const { blob, leftovers } = await buildDocx(tplInfo, students, sharedValues());
+      downloadBlob(blob, `${item.name}_${state.students.length}人_${todayStamp()}.docx`);
+      toast(leftovers.length ? `已產生，但 ${leftovers.map(k => `{${k}}`).join('')} 在重複範圍外，沒有被填入` : `已產生 ${students.length} 位學生的 Word 檔`);
+    } catch (err) { toast('產生失敗：' + err.message); }
+  };
+  const cur = tplStore.current;
+  renderTpl();
+  if (cur) useTemplate(cur);
+}
+
 // 多分頁同時開啟時，以其他分頁的最新資料為準，避免互相覆蓋
 window.addEventListener('storage', e => { if (e.key === STORE_KEY) { load(); renderAll(); } });
 
+if (/^https:\/\//.test(FEEDBACK_URL)) {
+  $('#feedbackLine').replaceChildren(
+    el('a', { href: FEEDBACK_URL, target: '_blank', rel: 'noopener noreferrer' }, '💬 使用意見回饋／建議新增句子或功能'),
+    el('br'));
+}
 $('#appVersion').textContent = 'v' + APP_VERSION;
 document.title = `學生評語生成系統 v${APP_VERSION}（離線版）`;
 $('#dimHelp').replaceChildren(...DIMENSIONS.map(d => el('div', {}, el('b', {}, d.name), el('br'), d.desc)));
 load();
+initWord();
 if (!state.students.length) $('#importBox').open = true;
 renderAll();
 $('#saveStatus').textContent = storageOk ? '資料會自動暫存於本機瀏覽器' : '⚠ 瀏覽器無法暫存，關閉前請先匯出 CSV';
